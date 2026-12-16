@@ -44,9 +44,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Anyone arriving with ?ref= in the URL followed a worker's referral link
     // and is here to sign up — open registration for them straight away.
-    const hadRefInUrl = new URLSearchParams(window.location.search).has('ref')
+    const params = new URLSearchParams(window.location.search)
+    const hadRefInUrl = params.has('ref')
     const code = referral.capture()
-    return code && hadRefInUrl ? 'worker-register' : null
+    if (code && hadRefInUrl) return 'worker-register'
+    // ?join=xpert (the QR code on BeyondX flyers) opens Xpert sign-up directly.
+    if (params.get('join') === 'xpert') return 'worker-register'
+    return null
   })
   const [page, setPage] = useState<Page>(initialPage)
 
