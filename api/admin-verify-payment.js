@@ -12,7 +12,7 @@
 // REJECT flow:
 //   1. Update status to 'payment_rejected'
 
-const RAILWAY    = process.env.RAILWAY_API || process.env.API_URL || 'https://beyondx-backend-production-1a08.up.railway.app'
+const RAILWAY    = process.env.RAILWAY_API || process.env.API_URL || 'https://api.beyondxco.com'
 const RAIL_KEY   = process.env.RAILWAY_ADMIN_KEY || ''
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || ''
 const ARK_KEY    = process.env.ARKESEL_API_KEY || ''

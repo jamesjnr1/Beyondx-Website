@@ -36,15 +36,15 @@ export default function DashboardSidebar({ items, active, onSelect, roleLabel, o
   const { go, logout } = useAuth()
   const foot = card ?? { title: 'Need help?', text: 'Our team is here for you, every step of the way.', label: 'Contact support', onClick: () => onSelect('support') }
   return (
-    <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col bg-gradient-to-b from-forest-700 via-forest-800 to-forest-900 text-white">
-      <button onClick={() => go('home')} aria-label="Go to BeyondX home" className="flex items-center gap-3 px-6 pb-6 pt-6 text-left">
-        <Logo tone="light" className="h-8" />
-        <span className="border-l border-white/20 pl-3 text-[0.6875rem] font-semibold uppercase leading-tight tracking-[0.14em] text-white/70">
+    <aside className="hidden overflow-hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col bg-gradient-to-b from-forest-700 via-forest-800 to-forest-900 text-white">
+      <button onClick={() => go('home')} aria-label="Go to BeyondX home" className="flex w-full min-w-0 items-center gap-2.5 px-5 pb-6 pt-6 text-left">
+        <Logo tone="light" className="h-7 shrink-0" />
+        <span className="min-w-0 whitespace-nowrap border-l border-white/20 pl-2.5 text-[0.625rem] font-semibold uppercase leading-tight tracking-[0.1em] text-white/70">
           {roleLabel}<span className="block font-normal normal-case tracking-normal text-white/50">Dashboard</span>
         </span>
       </button>
 
-      <nav className="flex-1 overflow-y-auto px-4" aria-label="Dashboard sections">
+      <nav className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-4" aria-label="Dashboard sections">
         <p className="mb-2 px-3 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-white/50">Menu</p>
         <div className="flex flex-col gap-0.5">
           {items.map((item) => {

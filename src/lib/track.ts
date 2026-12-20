@@ -8,7 +8,7 @@
 // number instead of two disconnected counts.
 
 const STORAGE_KEY = 'bx_visitor_id'
-const API = 'https://beyondx-backend-production-1a08.up.railway.app'
+const API = 'https://api.beyondxco.com'
 
 export function getVisitorId(): string {
   try {

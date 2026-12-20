@@ -28,7 +28,7 @@ const TABLE = 'notifications'
 // (see api/admin-verify-payment.js) — VAPID keys and push subscriptions
 // live there, not in Supabase, so a broadcast asks it to do the actual
 // sending rather than duplicating that plumbing here.
-const RAILWAY = process.env.RAILWAY_API || process.env.API_URL || 'https://beyondx-backend-production-1a08.up.railway.app'
+const RAILWAY = process.env.RAILWAY_API || process.env.API_URL || 'https://api.beyondxco.com'
 
 function broadcastPush(audience, title, body) {
   const adminPass = process.env.ADMIN_PASSWORD || ''

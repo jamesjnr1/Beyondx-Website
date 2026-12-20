@@ -164,7 +164,7 @@ function WorkerLogin() {
   const [resetCode, setResetCode] = useState('')
   const [newPin, setNewPin] = useState('')
   const [success, setSuccess] = useState<string | null>(null)
-  const API = 'https://beyondx-backend-production-1a08.up.railway.app'
+  const API = 'https://api.beyondxco.com'
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -289,7 +289,7 @@ function EmployerLogin() {
   const [resetCode, setResetCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [success, setSuccess] = useState<string | null>(null)
-  const API = 'https://beyondx-backend-production-1a08.up.railway.app'
+  const API = 'https://api.beyondxco.com'
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()

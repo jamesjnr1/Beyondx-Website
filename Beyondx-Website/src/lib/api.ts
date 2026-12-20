@@ -4,7 +4,7 @@
 // Endpoints and localStorage keys match beyondxco.com exactly, so a session
 // created on either site is understood by the other.
 
-export const API_BASE = 'https://beyondx-backend-production-1a08.up.railway.app'
+export const API_BASE = 'https://api.beyondxco.com'
 
 /* ------------------------------- session ------------------------------- */
 
