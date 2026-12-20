@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
+import CategoryRequestModal from './CategoryRequestModal'
 import { categories, remoteCategories, type Category } from '../data'
 import { REMOTE_JOBS_ENABLED } from '../lib/config'
 import { session } from '../lib/api'
@@ -63,6 +65,7 @@ function CategoryCard({ cat, image, delay, onRequest }: {
 
 export default function WorkerCategories() {
   const request = useRequestCategory()
+  const [askOpen, setAskOpen] = useState(false)
 
   return (
     <section id="services" className={`bg-cream-50 ${sectionY}`}>
@@ -81,7 +84,7 @@ export default function WorkerCategories() {
           <Reveal className="sm:col-span-2 lg:col-span-2">
             <button
               type="button"
-              onClick={() => request('')}
+              onClick={() => setAskOpen(true)}
               className="flex h-full w-full flex-col justify-between rounded-2xl bg-ink-900 p-7 text-left text-cream-50 transition-all hover:-translate-y-1 hover:shadow-lg sm:p-9"
             >
               <div>
@@ -108,6 +111,7 @@ export default function WorkerCategories() {
           </div>
         )}
       </div>
+      {askOpen && <CategoryRequestModal onClose={() => setAskOpen(false)} />}
     </section>
   )
 }

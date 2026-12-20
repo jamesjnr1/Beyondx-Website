@@ -99,6 +99,8 @@ export default async function handler(req, res) {
         ? '🆕 New Worker Registered — BeyondX'
         : category === 'employer_registered'
           ? '🆕 New Employer Registered — BeyondX'
+      : category === 'category_request'
+        ? '🧩 New Category Request — BeyondX'
       : category === 'payment_due'
         ? '💸 Payment Due — BeyondX'
         : category === 'worker_report' || category === 'employer_report'
