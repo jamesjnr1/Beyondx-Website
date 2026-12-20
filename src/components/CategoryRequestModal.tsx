@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { CheckCircle2, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { contact } from '../lib/api'
 
 const field =
@@ -56,22 +56,34 @@ export default function CategoryRequestModal({ onClose }: { onClose: () => void 
     >
       <div role="dialog" aria-modal="true" aria-labelledby="cat-req-title"
         className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-cream-50 p-6 shadow-2xl sm:rounded-3xl sm:p-8">
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="cat-req-title" className="font-display text-xl font-semibold text-ink-900 sm:text-2xl">
-            {sent ? 'Request received' : 'Request a new category'}
-          </h2>
-          <button type="button" onClick={onClose} aria-label="Close"
-            className="rounded-full p-2 text-ink-700 hover:bg-ink-900/5"><X size={18} /></button>
-        </div>
+        {!sent && (
+          <div className="flex items-start justify-between gap-4">
+            <h2 id="cat-req-title" className="font-display text-xl font-semibold text-ink-900 sm:text-2xl">
+              Request a new category
+            </h2>
+            <button type="button" onClick={onClose} aria-label="Close"
+              className="rounded-full p-2 text-ink-700 hover:bg-ink-900/5"><X size={18} /></button>
+          </div>
+        )}
 
         {sent ? (
-          <div className="mt-6 text-center">
-            <CheckCircle2 size={44} className="mx-auto text-forest-600" aria-hidden="true" />
-            <p className="mt-4 text-sm leading-relaxed text-ink-700">
-              Thanks. A BeyondX coordinator will contact you to talk through the kind of Xpert you need and start sourcing and vetting for it.
+          <div className="relative px-2 py-8 text-center sm:py-12">
+            <button type="button" onClick={onClose} aria-label="Close"
+              className="absolute right-0 top-0 rounded-full p-2 text-ink-700 hover:bg-ink-900/5"><X size={18} /></button>
+            <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-forest-500 shadow-lg shadow-forest-500/30">
+              <Check size={40} strokeWidth={3} className="text-white" aria-hidden="true" />
+            </span>
+            <h2 id="cat-req-title" className="mt-7 font-display text-3xl font-bold tracking-tight text-ink-900 sm:text-4xl">
+              You&rsquo;re all set!
+            </h2>
+            <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-ink-900 sm:text-base">
+              Thank you for sharing your requirement
+            </p>
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ink-700/60">
+              A BeyondX coordinator will contact you shortly to talk through the kind of Xpert you need, then start sourcing and vetting for it.
             </p>
             <button type="button" onClick={onClose}
-              className="mt-6 rounded-full bg-ink-900 px-6 py-3 text-sm font-semibold text-cream-50 hover:bg-ink-900/90">Done</button>
+              className="mt-8 rounded-md bg-ink-900 px-8 py-3 text-sm font-semibold text-cream-50 hover:bg-ink-900/90">Done</button>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-5 space-y-4">
@@ -104,7 +116,7 @@ export default function CategoryRequestModal({ onClose }: { onClose: () => void 
             </div>
             {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
             <button type="submit" disabled={busy}
-              className="w-full rounded-full bg-forest-500 px-6 py-3.5 text-sm font-semibold text-ink-900 transition hover:bg-forest-400 disabled:opacity-60">
+              className="w-full rounded-md bg-forest-500 px-6 py-3.5 text-sm font-semibold text-ink-900 transition hover:bg-forest-400 disabled:opacity-60">
               {busy ? 'Sending…' : 'Send request'}
             </button>
           </form>
