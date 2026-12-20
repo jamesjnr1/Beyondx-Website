@@ -659,7 +659,7 @@ tr:hover td{background:#f7faf3;}
   <div class="dpanel" id="detailPanel"></div>
 </div>
 <script>
-const API='https://beyondx-backend-production-1a08.up.railway.app';
+const API='https://api.beyondxco.com';
 let pass='',tasks=[],workers=[],smsLogs=[],smsBroadcastMode='specific',smsDraftPhone='',smsDraftMessage='';
 let wtShown=20,etShown=20,histShown=20,txShown=20,smsShown=20;
 function showMoreHtml(remaining,onclick){
@@ -3135,7 +3135,7 @@ window.login=function(){
   const restore=()=>{if(btn){btn.textContent='Sign in →';btn.disabled=false;}};
   try{
     const p=document.getElementById('adminPass').value;
-    const API_URL='https://beyondx-backend-production-1a08.up.railway.app';
+    const API_URL='https://api.beyondxco.com';
     Promise.all([
       fetch(API_URL+'/admin/all',{headers:{'x-admin-password':p}}).then(r=>{if(!r.ok)throw new Error();return r.json();}),
       fetch(API_URL+'/admin/workers',{headers:{'x-admin-password':p}}).then(r=>r.json()),

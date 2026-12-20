@@ -17,7 +17,7 @@
 //   RAILWAY_API / API_URL   (the Railway backend base URL)
 //   RAILWAY_ADMIN_KEY       (service key for the Railway backend)
 
-const RAILWAY = process.env.RAILWAY_API || process.env.API_URL || 'https://beyondx-backend-production-1a08.up.railway.app'
+const RAILWAY = process.env.RAILWAY_API || process.env.API_URL || 'https://api.beyondxco.com'
 const RAILWAY_KEY = process.env.RAILWAY_ADMIN_KEY || process.env.ADMIN_RAILWAY_KEY || ''
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || ''
 
