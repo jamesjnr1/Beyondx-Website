@@ -124,6 +124,14 @@ export default async function handler(req, res) {
     timeZone: 'Africa/Accra', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   })
 
+  const btn = (href, label) =>
+    `<a href="${href}" style="display:inline-block;background:#6BAB21;color:#12180E;font-weight:600;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:999px;">${label}</a>`
+  const replyButton = email
+    ? btn(`mailto:${escapeHtml(email)}`, `Reply to ${escapeHtml(name || 'sender')} &rarr;`)
+    : phone
+      ? btn(`tel:${escapeHtml(phone)}`, `Call ${escapeHtml(name || phone)} &rarr;`)
+      : ''
+
   const detailRows = rows.map(([k, v]) => {
     const value = k === 'Email'
       ? `<a href="mailto:${escapeHtml(v)}" style="color:#3F7A0A;text-decoration:none;">${escapeHtml(v)}</a>`
@@ -131,41 +139,41 @@ export default async function handler(req, res) {
         ? `<a href="tel:${escapeHtml(v)}" style="color:#3F7A0A;text-decoration:none;">${escapeHtml(v)}</a>`
         : escapeHtml(v)
     return `<tr>
-      <td style="padding:10px 0;width:96px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6B7280;vertical-align:top;border-bottom:1px solid #EEF0EA;">${escapeHtml(k)}</td>
-      <td style="padding:10px 0;font-size:15px;color:#12180E;border-bottom:1px solid #EEF0EA;">${value}</td>
+      <td style="padding:6px 0;width:80px;font-size:14px;color:#6B7280;vertical-align:top;">${escapeHtml(k)}</td>
+      <td style="padding:6px 0;font-size:15px;color:#12180E;">${value}</td>
     </tr>`
   }).join('')
 
-  const replyButton = email
-    ? `<a href="mailto:${escapeHtml(email)}" style="display:inline-block;background:#6BAB21;color:#12180E;font-weight:600;font-size:14px;text-decoration:none;padding:12px 22px;border-radius:999px;">Reply to ${escapeHtml(name || 'sender')}</a>`
-    : phone
-      ? `<a href="tel:${escapeHtml(phone)}" style="display:inline-block;background:#6BAB21;color:#12180E;font-weight:600;font-size:14px;text-decoration:none;padding:12px 22px;border-radius:999px;">Call ${escapeHtml(name || phone)}</a>`
-      : ''
-
+  const font = "system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
   const html = `<!doctype html>
-<html><body style="margin:0;padding:0;background:#F3F4EF;">
+<html><body style="margin:0;padding:0;background:#F6F7F3;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(title)}${name ? ` from ${escapeHtml(name)}` : ''}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4EF;padding:28px 12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F7F3;padding:24px 12px;">
     <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:16px;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#12180E;">
-        <tr><td style="background:#12180E;padding:22px 32px;">
-          <span style="font-size:22px;font-weight:800;letter-spacing:-.01em;color:#FFFFFF;">Beyond<span style="color:#6BAB21;">X</span></span>
-          <span style="float:right;font-size:12px;color:#A8B39A;line-height:30px;">${escapeHtml(received)}</span>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;font-family:${font};color:#12180E;">
+        <tr><td style="padding:28px 32px 8px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+            <td><a href="${SITE}"><img src="${SITE}/email/logo.png" width="150" alt="BeyondX" style="display:block;border:0;height:auto;"></a></td>
+            <td align="right" style="font-size:14px;font-weight:600;"><a href="${SITE}/admin" style="color:#3F7A0A;text-decoration:none;">Open admin &rarr;</a></td>
+          </tr></table>
         </td></tr>
-        <tr><td style="padding:32px 32px 8px;">
-          <span style="display:inline-block;background:#EAF5D9;color:#3F7A0A;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px;">${escapeHtml(badge)}</span>
-          <h1 style="margin:14px 0 0;font-size:24px;line-height:1.25;color:#12180E;">${escapeHtml(title)}</h1>
+        <tr><td style="padding:20px 32px 0;"><img src="${SITE}/email/header.png" width="536" alt="" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:14px;"></td></tr>
+        <tr><td style="padding:28px 32px 0;">
+          <h1 style="margin:0;font-size:26px;line-height:1.25;font-weight:800;color:#12180E;">${escapeHtml(title)}</h1>
+          <p style="margin:10px 0 0;font-size:13px;color:#6B7280;">${escapeHtml(badge)} &middot; ${escapeHtml(received)}</p>
         </td></tr>
-        ${rows.length ? `<tr><td style="padding:12px 32px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #EEF0EA;">${detailRows}</table></td></tr>` : ''}
-        <tr><td style="padding:24px 32px 8px;">
-          <div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6B7280;margin-bottom:8px;">Message</div>
-          <div style="background:#F7F8F4;border-left:3px solid #6BAB21;border-radius:8px;padding:16px 18px;font-size:15px;line-height:1.65;white-space:pre-wrap;">${escapeHtml(message)}</div>
-          ${noEmailNote ? `<p style="margin:14px 0 0;color:#6B7280;font-size:13px;">${escapeHtml(noEmailNote)}</p>` : ''}
+        ${rows.length ? `<tr><td style="padding:18px 32px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${detailRows}</table></td></tr>` : ''}
+        <tr><td style="padding:18px 32px 0;">
+          <div style="background:#F3F8EA;border-radius:12px;padding:18px 20px;font-size:15px;line-height:1.65;white-space:pre-wrap;">${escapeHtml(message)}</div>
+          ${noEmailNote ? `<p style="margin:12px 0 0;color:#6B7280;font-size:13px;">${escapeHtml(noEmailNote)}</p>` : ''}
         </td></tr>
-        ${replyButton ? `<tr><td style="padding:20px 32px 8px;">${replyButton}</td></tr>` : ''}
-        <tr><td style="padding:28px 32px 30px;">
-          <div style="border-top:1px solid #EEF0EA;padding-top:18px;font-size:12px;line-height:1.6;color:#6B7280;">
-            ${isSupport ? 'This needs a prompt response from the BeyondX team. ' : ''}Sent automatically from <a href="${SITE}" style="color:#6B7280;">beyondxco.com</a>. Replying to this email reaches the sender${email ? '' : ' only if they gave an email, otherwise use the phone number above'}.<br>
+        ${replyButton ? `<tr><td style="padding:26px 32px 0;">${replyButton}</td></tr>` : ''}
+        <tr><td style="padding:28px 32px 0;font-size:15px;line-height:1.6;color:#4B5563;">
+          ${isSupport ? 'This one needs a quick response.<br>' : ''}BeyondX Notifications
+        </td></tr>
+        <tr><td style="padding:32px 32px 28px;">
+          <div style="border-top:1px solid #EEF0EA;padding-top:18px;font-size:12px;line-height:1.7;color:#9CA3AF;text-align:center;">
+            Sent automatically from <a href="${SITE}" style="color:#6B7280;">beyondxco.com</a>${email ? '. Replying to this email reaches the sender.' : '. No email was given, so use the phone number above.'}<br>
             BeyondX &middot; Verified Xperts across Greater Accra
           </div>
         </td></tr>
