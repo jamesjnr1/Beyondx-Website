@@ -190,3 +190,11 @@ html.a11y-contrast :focus-visible { outline: 3px solid #000000; outline-offset: 
 .leaflet-container .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; color: #1e2419; }
 /* Soften OpenStreetMap tiles into a calm, light base map */
 .leaflet-container .bx-tiles { filter: saturate(0.35) brightness(1.06) contrast(0.92); }
+
+/* Sidebar menu scrolls inside the green rail: keep the scrollbar thin and
+   translucent so it does not show as a cream bar against the green. */
+.sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+.sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 999px; }
+.sidebar-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
