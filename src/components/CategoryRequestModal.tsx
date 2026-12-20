@@ -83,7 +83,7 @@ export default function CategoryRequestModal({ onClose }: { onClose: () => void 
               A BeyondX coordinator will contact you shortly to talk through the kind of Xpert you need, then start sourcing and vetting for it.
             </p>
             <button type="button" onClick={onClose}
-              className="mt-8 rounded-full bg-ink-900 px-8 py-3 text-sm font-semibold text-cream-50 hover:bg-ink-900/90">Done</button>
+              className="mt-8 rounded-md bg-ink-900 px-8 py-3 text-sm font-semibold text-cream-50 hover:bg-ink-900/90">Done</button>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-5 space-y-4">
@@ -116,7 +116,7 @@ export default function CategoryRequestModal({ onClose }: { onClose: () => void 
             </div>
             {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
             <button type="submit" disabled={busy}
-              className="w-full rounded-full bg-forest-500 px-6 py-3.5 text-sm font-semibold text-ink-900 transition hover:bg-forest-400 disabled:opacity-60">
+              className="w-full rounded-md bg-forest-500 px-6 py-3.5 text-sm font-semibold text-ink-900 transition hover:bg-forest-400 disabled:opacity-60">
               {busy ? 'Sending…' : 'Send request'}
             </button>
           </form>

@@ -125,7 +125,7 @@ export default async function handler(req, res) {
   })
 
   const btn = (href, label) =>
-    `<a href="${href}" style="display:inline-block;background:#6BAB21;color:#12180E;font-weight:600;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:999px;">${label}</a>`
+    `<a href="${href}" style="display:block;background:#6BAB21;color:#12180E;font-weight:600;font-size:16px;text-align:center;text-decoration:none;padding:15px 24px;border-radius:4px;">${label}</a>`
   const replyButton = email
     ? btn(`mailto:${escapeHtml(email)}`, `Reply to ${escapeHtml(name || 'sender')} &rarr;`)
     : phone
@@ -144,9 +144,12 @@ export default async function handler(req, res) {
     </tr>`
   }).join('')
 
-  const font = "system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+  const font = "Inter,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+  const headFont = "Sora,Inter,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
   const html = `<!doctype html>
-<html><body style="margin:0;padding:0;background:#F6F7F3;">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@700&display=swap" rel="stylesheet">
+</head><body style="margin:0;padding:0;background:#F6F7F3;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(title)}${name ? ` from ${escapeHtml(name)}` : ''}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F7F3;padding:24px 12px;">
     <tr><td align="center">
@@ -157,14 +160,14 @@ export default async function handler(req, res) {
             <td align="right" style="font-size:14px;font-weight:600;"><a href="${SITE}/admin" style="color:#3F7A0A;text-decoration:none;">Open admin &rarr;</a></td>
           </tr></table>
         </td></tr>
-        <tr><td style="padding:20px 32px 0;"><img src="${SITE}/email/header.png" width="536" alt="" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:14px;"></td></tr>
+        <tr><td style="padding:20px 32px 0;"><img src="${SITE}/email/header.png" width="536" alt="" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;"></td></tr>
         <tr><td style="padding:28px 32px 0;">
-          <h1 style="margin:0;font-size:26px;line-height:1.25;font-weight:800;color:#12180E;">${escapeHtml(title)}</h1>
+          <h1 style="margin:0;font-family:${headFont};font-size:26px;line-height:1.25;font-weight:700;color:#12180E;">${escapeHtml(title)}</h1>
           <p style="margin:10px 0 0;font-size:13px;color:#6B7280;">${escapeHtml(badge)} &middot; ${escapeHtml(received)}</p>
         </td></tr>
         ${rows.length ? `<tr><td style="padding:18px 32px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${detailRows}</table></td></tr>` : ''}
         <tr><td style="padding:18px 32px 0;">
-          <div style="background:#F3F8EA;border-radius:12px;padding:18px 20px;font-size:15px;line-height:1.65;white-space:pre-wrap;">${escapeHtml(message)}</div>
+          <div style="font-size:15px;line-height:1.7;color:#374151;white-space:pre-wrap;">${escapeHtml(message)}</div>
           ${noEmailNote ? `<p style="margin:12px 0 0;color:#6B7280;font-size:13px;">${escapeHtml(noEmailNote)}</p>` : ''}
         </td></tr>
         ${replyButton ? `<tr><td style="padding:26px 32px 0;">${replyButton}</td></tr>` : ''}
@@ -172,7 +175,7 @@ export default async function handler(req, res) {
           ${isSupport ? 'This one needs a quick response.<br>' : ''}BeyondX Notifications
         </td></tr>
         <tr><td style="padding:32px 32px 28px;">
-          <div style="border-top:1px solid #EEF0EA;padding-top:18px;font-size:12px;line-height:1.7;color:#9CA3AF;text-align:center;">
+          <div style="font-size:12px;line-height:1.7;color:#9CA3AF;text-align:center;">
             Sent automatically from <a href="${SITE}" style="color:#6B7280;">beyondxco.com</a>${email ? '. Replying to this email reaches the sender.' : '. No email was given, so use the phone number above.'}<br>
             BeyondX &middot; Verified Xperts across Greater Accra
           </div>
