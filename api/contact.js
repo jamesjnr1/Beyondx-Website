@@ -45,7 +45,6 @@ async function storeMessage(row) {
 }
 
 const SITE = process.env.SITE_URL || 'https://www.beyondxco.com'
-const SUPPORT_ICON = `${SITE}/icons/support-email.png`
 
 const DEFAULT_TO = 'beyondx26@gmail.com'
 const DEFAULT_FROM = 'BeyondX <onboarding@resend.dev>'
@@ -91,23 +90,20 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'A message is required.' })
   }
 
-  const label = category === 'worker_onboarding'
-    ? '👋 New Worker Onboarding — BeyondX'
-    : category === 'employer_onboarding'
-      ? '👋 New Employer Onboarding — BeyondX'
-      : category === 'worker_registered'
-        ? '🆕 New Worker Registered — BeyondX'
-        : category === 'employer_registered'
-          ? '🆕 New Employer Registered — BeyondX'
-      : category === 'category_request'
-        ? '🧩 New Category Request — BeyondX'
-      : category === 'payment_due'
-        ? '💸 Payment Due — BeyondX'
-        : category === 'worker_report' || category === 'employer_report'
-          ? '🚩 Report — BeyondX'
-          : category === 'worker_support' || category === 'employer_support'
-            ? '🛟 Support Request — BeyondX'
-            : 'New contact request — BeyondX'
+  const KINDS = {
+    worker_onboarding: ['New Xpert onboarding', 'Onboarding'],
+    employer_onboarding: ['New employer onboarding', 'Onboarding'],
+    worker_registered: ['New Xpert registered', 'Registration'],
+    employer_registered: ['New employer registered', 'Registration'],
+    category_request: ['New category request', 'Category request'],
+    payment_due: ['Payment due', 'Payment'],
+    worker_report: ['Report from an Xpert', 'Report'],
+    employer_report: ['Report from an employer', 'Report'],
+    worker_support: ['Support request from an Xpert', 'Support'],
+    employer_support: ['Support request from an employer', 'Support'],
+  }
+  const [title, badge] = KINDS[category] || ['New contact request', 'Enquiry']
+  const label = `${title} | BeyondX`
 
   const subject = label
 
@@ -117,36 +113,66 @@ export default async function handler(req, res) {
     ['Phone', phone],
   ].filter(([, v]) => v)
 
-  const fieldHtml = rows.map(([k, v]) => {
-    const value = k === 'Email'
-      ? `<a href="mailto:${escapeHtml(v)}" style="color:#1a73e8;">${escapeHtml(v)}</a>`
-      : k === 'Phone'
-        ? `<a href="tel:${escapeHtml(v)}" style="color:#1a73e8;">${escapeHtml(v)}</a>`
-        : escapeHtml(v)
-    return `<p style="margin:0 0 14px;"><strong>${escapeHtml(k)}:</strong> ${value}</p>`
-  }).join('')
-
   // Workers register with a phone number, not an email — say so plainly rather
   // than leaving the reader wondering how to reach them.
   const noEmailNote = !email && phone
     ? 'No email on file — use the phone number above to follow up.'
     : ''
 
-  // Support and report emails lead with the support icon. Remote images are
-  // often blocked, so the heading still carries the meaning on its own.
   const isSupport = ['worker_support', 'employer_support', 'worker_report', 'employer_report'].includes(category)
-  const iconHtml = isSupport
-    ? `<img src="${SUPPORT_ICON}" width="34" height="34" alt="" style="vertical-align:middle;margin-right:10px;border:0;outline:none;">`
-    : ''
+  const received = new Date().toLocaleString('en-GB', {
+    timeZone: 'Africa/Accra', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  })
 
-  const html = `
-    <div style="font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#12180E;line-height:1.6;font-size:15px;">
-      <h2 style="margin:0 0 20px;color:#6BAB21;font-size:22px;line-height:1.3;">${iconHtml}${escapeHtml(label)}</h2>
-      ${fieldHtml}
-      <p style="margin:0 0 6px;"><strong>Message:</strong></p>
-      <div style="white-space:pre-wrap;">${escapeHtml(message)}</div>
-      ${noEmailNote ? `<p style="margin:20px 0 0;color:#6b7280;font-size:13px;">${escapeHtml(noEmailNote)}</p>` : ''}
-    </div>`
+  const detailRows = rows.map(([k, v]) => {
+    const value = k === 'Email'
+      ? `<a href="mailto:${escapeHtml(v)}" style="color:#3F7A0A;text-decoration:none;">${escapeHtml(v)}</a>`
+      : k === 'Phone'
+        ? `<a href="tel:${escapeHtml(v)}" style="color:#3F7A0A;text-decoration:none;">${escapeHtml(v)}</a>`
+        : escapeHtml(v)
+    return `<tr>
+      <td style="padding:10px 0;width:96px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6B7280;vertical-align:top;border-bottom:1px solid #EEF0EA;">${escapeHtml(k)}</td>
+      <td style="padding:10px 0;font-size:15px;color:#12180E;border-bottom:1px solid #EEF0EA;">${value}</td>
+    </tr>`
+  }).join('')
+
+  const replyButton = email
+    ? `<a href="mailto:${escapeHtml(email)}" style="display:inline-block;background:#6BAB21;color:#12180E;font-weight:600;font-size:14px;text-decoration:none;padding:12px 22px;border-radius:999px;">Reply to ${escapeHtml(name || 'sender')}</a>`
+    : phone
+      ? `<a href="tel:${escapeHtml(phone)}" style="display:inline-block;background:#6BAB21;color:#12180E;font-weight:600;font-size:14px;text-decoration:none;padding:12px 22px;border-radius:999px;">Call ${escapeHtml(name || phone)}</a>`
+      : ''
+
+  const html = `<!doctype html>
+<html><body style="margin:0;padding:0;background:#F3F4EF;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(title)}${name ? ` from ${escapeHtml(name)}` : ''}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4EF;padding:28px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:16px;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#12180E;">
+        <tr><td style="background:#12180E;padding:22px 32px;">
+          <span style="font-size:22px;font-weight:800;letter-spacing:-.01em;color:#FFFFFF;">Beyond<span style="color:#6BAB21;">X</span></span>
+          <span style="float:right;font-size:12px;color:#A8B39A;line-height:30px;">${escapeHtml(received)}</span>
+        </td></tr>
+        <tr><td style="padding:32px 32px 8px;">
+          <span style="display:inline-block;background:#EAF5D9;color:#3F7A0A;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px;">${escapeHtml(badge)}</span>
+          <h1 style="margin:14px 0 0;font-size:24px;line-height:1.25;color:#12180E;">${escapeHtml(title)}</h1>
+        </td></tr>
+        ${rows.length ? `<tr><td style="padding:12px 32px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #EEF0EA;">${detailRows}</table></td></tr>` : ''}
+        <tr><td style="padding:24px 32px 8px;">
+          <div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6B7280;margin-bottom:8px;">Message</div>
+          <div style="background:#F7F8F4;border-left:3px solid #6BAB21;border-radius:8px;padding:16px 18px;font-size:15px;line-height:1.65;white-space:pre-wrap;">${escapeHtml(message)}</div>
+          ${noEmailNote ? `<p style="margin:14px 0 0;color:#6B7280;font-size:13px;">${escapeHtml(noEmailNote)}</p>` : ''}
+        </td></tr>
+        ${replyButton ? `<tr><td style="padding:20px 32px 8px;">${replyButton}</td></tr>` : ''}
+        <tr><td style="padding:28px 32px 30px;">
+          <div style="border-top:1px solid #EEF0EA;padding-top:18px;font-size:12px;line-height:1.6;color:#6B7280;">
+            ${isSupport ? 'This needs a prompt response from the BeyondX team. ' : ''}Sent automatically from <a href="${SITE}" style="color:#6B7280;">beyondxco.com</a>. Replying to this email reaches the sender${email ? '' : ' only if they gave an email, otherwise use the phone number above'}.<br>
+            BeyondX &middot; Verified Xperts across Greater Accra
+          </div>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`
 
   const text = [
     label,
