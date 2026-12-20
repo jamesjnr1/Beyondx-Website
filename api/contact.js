@@ -160,7 +160,7 @@ export default async function handler(req, res) {
             <td align="right" style="font-size:14px;font-weight:600;"><a href="${SITE}/admin" style="color:#3F7A0A;text-decoration:none;">Open admin &rarr;</a></td>
           </tr></table>
         </td></tr>
-        <tr><td style="padding:20px 32px 0;"><img src="${SITE}/email/header.png" width="536" alt="" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;"></td></tr>
+        <tr><td style="padding:20px 32px 0;"><img src="${SITE}/email/header.png" width="536" alt="" style="display:block;width:100%;max-width:536px;height:auto;border:0;"></td></tr>
         <tr><td style="padding:28px 32px 0;">
           <h1 style="margin:0;font-family:${headFont};font-size:26px;line-height:1.25;font-weight:700;color:#12180E;">${escapeHtml(title)}</h1>
           <p style="margin:10px 0 0;font-size:13px;color:#6B7280;">${escapeHtml(badge)} &middot; ${escapeHtml(received)}</p>

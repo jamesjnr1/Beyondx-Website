@@ -70,6 +70,7 @@ export default function CategoryRequestModal({ onClose }: { onClose: () => void 
           <div className="relative px-2 py-8 text-center sm:py-12">
             <button type="button" onClick={onClose} aria-label="Close"
               className="absolute right-0 top-0 rounded-full p-2 text-ink-700 hover:bg-ink-900/5"><X size={18} /></button>
+            <img src="/email/header.png" alt="" width={600} height={240} className="mx-auto mb-6 h-auto w-full max-w-md" />
             <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-forest-500 shadow-lg shadow-forest-500/30">
               <Check size={40} strokeWidth={3} className="text-white" aria-hidden="true" />
             </span>
