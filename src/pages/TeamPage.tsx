@@ -1,4 +1,3 @@
-import Team from '../components/Team'
 import { Accent, PageHero, Reveal, SectionHead, container, sectionY } from '../components/site/ui'
 import { pillars } from '../data'
 
@@ -73,7 +72,6 @@ export default function TeamPage() {
         </div>
       </section>
 
-      <Team />
     </>
   )
 }
