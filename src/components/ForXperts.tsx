@@ -9,7 +9,7 @@ const promises = [
 ]
 
 const path = [
-  { icon: ClipboardList, title: 'Get verified', body: 'Sign up and complete the four checks: ID, guarantor, evidence of your work and a reference.' },
+  { icon: ClipboardList, title: 'Get verified', body: 'Sign up and complete three checks: your ID, a guarantor and a skills check by BeyondX.' },
   { icon: PhoneCall, title: 'Get matched', body: 'BeyondX matches you to jobs across Greater Accra and manages each one from start to finish.' },
   { icon: Wallet, title: 'Get paid', body: 'When the employer confirms the job is done, you are paid through secure mobile money.' },
   { icon: TrendingUp, title: 'Build your record', body: 'Every completed job and review adds to a verified work record that opens the next door.' },
