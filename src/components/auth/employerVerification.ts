@@ -15,7 +15,6 @@ export type PendingEmployer = {
 export async function finishEmployerRegistration(
   p: PendingEmployer,
   accountType: 'individual' | 'enterprise' = 'individual',
-  ghanaCard = '',
   businessReg = '',
 ) {
   const data = await auth.employerRegister({
@@ -39,7 +38,6 @@ export async function finishEmployerRegistration(
       `Phone: ${p.phone.trim()}\n` +
       `Email: ${p.email.trim()}\n` +
       `Region: ${p.region}\n` +
-      (accountType === 'individual' && ghanaCard ? `Ghana Card: ${ghanaCard.trim()}\n` : '') +
       (accountType === 'enterprise' && businessReg ? `Business Reg No: ${businessReg.trim()}\n` : '') +
       `\nAction needed: verify the details above and mark this account as verified in the admin console.`,
     category: 'employer_registered',

@@ -375,8 +375,6 @@ function EmployerRegister() {
   const [step, setStep] = useState(1)
   const [f, setF] = useState({
     org: '', contact: '', phone: '', region: '', email: '', password: '',
-    // individual verification
-    ghanaCard: '',
     // enterprise verification
     businessReg: '', industry: '', companySize: '',
   })
@@ -393,7 +391,11 @@ function EmployerRegister() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
-  const totalSteps = 3  // 1: basic info, 2: verification, 3: email + password
+  // Individuals: 1 basic info, 2 email + password.
+  // Businesses: 1 basic info, 2 business details, 3 email + password.
+  const totalSteps = accountType === 'individual' ? 2 : 3
+  // Which screen a step shows: individuals skip the business-details screen.
+  const stage = accountType === 'individual' && step === 2 ? 3 : step
 
   const validateStep = (n: number) => {
     if (n === 1) {
@@ -401,9 +403,7 @@ function EmployerRegister() {
       setFieldErr(errs); return Object.keys(errs).length === 0
     }
     if (n === 2) {
-      const errs = accountType === 'individual'
-        ? v.check({ ghanaCard: v.ghanaCard(f.ghanaCard) })
-        : v.check({ industry: v.required('Industry')(f.industry), companySize: v.required('Company size')(f.companySize) })
+      const errs = v.check({ industry: v.required('Industry')(f.industry), companySize: v.required('Company size')(f.companySize) })
       setFieldErr(errs); return Object.keys(errs).length === 0
     }
     const errs = v.check({ email: v.email(f.email), password: v.password(f.password) })
@@ -418,13 +418,13 @@ function EmployerRegister() {
 
   const next = async (e: FormEvent) => {
     e.preventDefault()
-    if (!validateStep(step)) return
+    if (!validateStep(stage)) return
     if (step < totalSteps) { setStep(step + 1); return }
     if (busy) return
     setErr(null); setBusy(true)
     try {
       if (googleVerified || !supabase) {
-        await finishEmployerRegistration({ ...f }, accountType!, f.ghanaCard, f.businessReg)
+        await finishEmployerRegistration({ ...f }, accountType!, f.businessReg)
         open('employer-onboarding')
       } else {
         await sendCode()
@@ -443,7 +443,7 @@ function EmployerRegister() {
     try {
       const { error } = await supabase.auth.verifyOtp({ email: f.email.trim(), token: code.trim(), type: 'email' })
       if (error) throw new Error(/expired|invalid/i.test(error.message) ? 'That code is incorrect or has expired.' : error.message)
-      await finishEmployerRegistration({ ...f }, accountType!, f.ghanaCard, f.businessReg)
+      await finishEmployerRegistration({ ...f }, accountType!, f.businessReg)
       await supabase.auth.signOut()
       open('employer-onboarding')
     } catch (e2) {
@@ -496,7 +496,7 @@ function EmployerRegister() {
     >
       <Stepper step={step} total={totalSteps} />
       <form onSubmit={next} className="space-y-4">
-        {step === 1 && (<>
+        {stage === 1 && (<>
           <Field label={accountType === 'individual' ? 'Your Name or Trading Name' : 'Company Name'} value={f.org} onChange={set('org')} error={fieldErr.org} placeholder={accountType === 'individual' ? 'e.g. Kofi Mensah Enterprises' : 'e.g. Accra Business Hub Ltd'} />
           <Field label="Primary Contact Person" value={f.contact} onChange={set('contact')} error={fieldErr.contact} />
           <Field label="Phone Number" type="tel" placeholder="0241234567" value={f.phone} onChange={set('phone')} error={fieldErr.phone} />
@@ -506,20 +506,8 @@ function EmployerRegister() {
           </button>
         </>)}
 
-        {step === 2 && accountType === 'individual' && (<>
-          <div className="rounded-xl bg-forest-600/6 p-4 border border-forest-600/15">
-            <p className="text-sm font-medium text-ink-900">Identity verification</p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-700">
-              We collect your Ghana Card number to confirm you are a real, traceable individual.
-              Your card number is never shared with Xperts or third parties — it's used only to
-              verify your account before your first dispatch.
-            </p>
-          </div>
-          <Field label="Ghana Card Number" placeholder="GHA-123456789-0" value={f.ghanaCard} onChange={set('ghanaCard')} error={fieldErr.ghanaCard} />
-          <p className="text-xs text-ink-700/60">Format: GHA-XXXXXXXXX-X (shown on the front of your card)</p>
-        </>)}
 
-        {step === 2 && accountType === 'enterprise' && (<>
+        {stage === 2 && (<>
           <div className="rounded-xl bg-forest-600/6 p-4 border border-forest-600/15">
             <p className="text-sm font-medium text-ink-900">Business verification</p>
             <p className="mt-1 text-xs leading-relaxed text-ink-700">
@@ -532,7 +520,7 @@ function EmployerRegister() {
           <Select label="Company Size" options={COMPANY_SIZES} placeholder="Select size" value={f.companySize} onChange={set('companySize')} error={fieldErr.companySize} />
         </>)}
 
-        {step === 3 && (<>
+        {stage === 3 && (<>
           <GoogleSignInButton
             onVerified={(profile) => {
               setF((prev) => ({ ...prev, email: profile.email, contact: prev.contact || profile.name }))
@@ -586,16 +574,11 @@ function WorkerRegister() {
     name: '', phone: '', homeArea: '', experience: '',
     idType: '', idNumber: '',
     gName: '', gPhone: '', relationship: '',
-    rName: '', rPhone: '', rRelationship: '',
     pin: '',
   })
   const [googleEmail, setGoogleEmail] = useState<string | null>(null)
   const [fieldErr, setFieldErr] = useState<Record<string, string>>({})
   const [skills, setSkills] = useState<string[]>([])
-  const [evidence, setEvidence] = useState<string[]>([])
-  const [evidenceType, setEvidenceType] = useState('')
-  const [videoLink, setVideoLink] = useState('')
-  const [certs, setCerts] = useState<string[]>([])
   const [idPhoto, setIdPhoto] = useState<string[]>([])
   const set = (k: keyof typeof f) => (val: string) => setF({ ...f, [k]: val })
   const toggleSkill = (sk: string) => setSkills((c) => (c.includes(sk) ? c.filter((x) => x !== sk) : [...c, sk]))
@@ -611,8 +594,6 @@ function WorkerRegister() {
     } else if (n === 2) {
       if (!skills.length) { setErr('Select at least one skill.'); return false }
       if (f.experience.trim().length < 10) errs.experience = 'Tell us about your experience (at least a sentence).'
-      if (videoLink.trim() && !/^https:\/\/\S+$/.test(videoLink.trim())) errs.video = 'Paste a full link starting with https://'
-      if (!evidence.length && !videoLink.trim()) { setFieldErr(errs); setErr('Add at least one photo or a video link of work you have done.'); return false }
     } else if (n === 3) {
       errs = v.check({ idType: v.required('ID type')(f.idType), idNumber: v.required('ID number')(f.idNumber) })
       if (!idPhoto.length) { setFieldErr(errs); setErr('Upload a clear photo of your ID.'); return false }
@@ -620,12 +601,8 @@ function WorkerRegister() {
       errs = v.check({
         gName: v.fullName(f.gName), gPhone: v.phone(f.gPhone),
         relationship: v.required('Relationship to guarantor')(f.relationship),
-        rName: v.fullName(f.rName), rPhone: v.phone(f.rPhone),
-        rRelationship: v.required('Relationship to reference')(f.rRelationship),
       })
       if (!errs.gPhone && norm(f.gPhone) === norm(f.phone)) errs.gPhone = 'Your guarantor must have a different number from yours.'
-      if (!errs.rPhone && norm(f.rPhone) === norm(f.phone)) errs.rPhone = 'Your reference must have a different number from yours.'
-      if (!errs.rPhone && norm(f.rPhone) === norm(f.gPhone)) errs.rPhone = 'Your reference must be a different person from your guarantor.'
     } else {
       errs = v.check({ pin: v.pin(f.pin) })
     }
@@ -647,10 +624,9 @@ function WorkerRegister() {
         homeArea: f.homeArea.trim(),
         idType: f.idType, idCardNumber: f.idNumber.trim(), idDocumentUrl: idPhoto[0],
         experienceSummary: f.experience.trim(),
-        referenceName: f.rName.trim(), referencePhone: norm(f.rPhone), referenceRelationship: f.rRelationship,
-        skillEvidenceUrls: [...evidence, ...(videoLink.trim() ? [videoLink.trim()] : [])],
-        evidenceTaskType: evidenceType && skills.includes(evidenceType) ? evidenceType : skills[0],
-        certificationUrls: certs,
+        skillEvidenceUrls: [],
+        evidenceTaskType: skills[0],
+        certificationUrls: [],
         visitorId: getVisitorId(),
       }
       const ref = referral.get()
@@ -665,8 +641,7 @@ function WorkerRegister() {
           `Name: ${f.name.trim()}\nPhone: ${f.phone.trim()}\n` +
           (googleEmail ? `Email: ${googleEmail} (verified via Google)\n` : '') +
           `Skills: ${skills.join(', ')}\nArea: ${f.homeArea.trim()}\n` +
-          `Guarantor: ${f.gName.trim()} (${f.gPhone.trim()}, ${f.relationship})\n` +
-          `Reference: ${f.rName.trim()} (${f.rPhone.trim()}, ${f.rRelationship})`,
+          `Guarantor: ${f.gName.trim()} (${f.gPhone.trim()}, ${f.relationship})`,
         category: 'worker_registered',
       }).catch(() => null)
       open('worker-onboarding')
@@ -687,7 +662,7 @@ function WorkerRegister() {
     )
   }
 
-  const titles = ['About you', 'Skills & experience', 'Identity', 'Guarantor & reference', 'Create your PIN']
+  const titles = ['About you', 'Skills & experience', 'Identity', 'Guarantor', 'Create your PIN']
 
   return (
     <Modal title="Apply to be an Xpert" subtitle="Everything is reviewed by BeyondX before your account is activated">
@@ -735,25 +710,6 @@ function WorkerRegister() {
               className="w-full rounded-lg border border-ink-900/15 bg-white px-3.5 py-2.5 text-sm text-ink-900 outline-none focus:border-forest-600 focus:ring-2 focus:ring-forest-600/25" />
             {fieldErr.experience && <span className="mt-1 block text-xs text-red-700">{fieldErr.experience}</span>}
           </label>
-          {skills.length > 1 && (
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-ink-800">Which skill does your evidence show?</span>
-              <select value={evidenceType || skills[0]} onChange={(e) => setEvidenceType(e.target.value)}
-                className="w-full rounded-lg border border-ink-900/15 bg-white px-3.5 py-2.5 text-sm text-ink-900 outline-none focus:border-forest-600">
-                {skills.map((sk) => <option key={sk}>{sk}</option>)}
-              </select>
-            </label>
-          )}
-          <ImageUpload label="Photos of your work" hint="Show jobs you've done before — up to 5 photos. BeyondX reviews them against a checklist for the task type."
-            urls={evidence} onChange={setEvidence} max={5} folder="xpert-evidence" />
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-ink-800">Or a short video of your work (optional)</span>
-            <input value={videoLink} onChange={(e) => setVideoLink(e.target.value)} placeholder="https:// link to a video (WhatsApp, Google Drive, YouTube…)"
-              className="w-full rounded-lg border border-ink-900/15 bg-white px-3.5 py-2.5 text-sm text-ink-900 outline-none focus:border-forest-600 focus:ring-2 focus:ring-forest-600/25" />
-            {fieldErr.video && <span className="mt-1 block text-xs text-red-700">{fieldErr.video}</span>}
-          </label>
-          <ImageUpload label="Certificates (optional)" hint="Any training or trade certificates — an optional extra."
-            urls={certs} onChange={setCerts} max={3} folder="xpert-certs" />
         </>)}
 
         {step === 3 && (<>
@@ -769,18 +725,13 @@ function WorkerRegister() {
           <Field label="Guarantor full name" value={f.gName} onChange={set('gName')} error={fieldErr.gName} />
           <Field label="Guarantor phone number" type="tel" placeholder="0241234567" value={f.gPhone} onChange={set('gPhone')} error={fieldErr.gPhone} />
           <Select label="Relationship to guarantor" options={RELATIONSHIPS} placeholder="Select a relationship" value={f.relationship} onChange={set('relationship')} error={fieldErr.relationship} />
-          <p className="pt-2 text-sm font-semibold text-ink-900">Work reference</p>
-          <p className="-mt-3 text-xs text-ink-700/70">A past employer, client or someone in your trade — not a family member and not your guarantor.</p>
-          <Field label="Reference full name" value={f.rName} onChange={set('rName')} error={fieldErr.rName} />
-          <Field label="Reference phone number" type="tel" placeholder="0241234567" value={f.rPhone} onChange={set('rPhone')} error={fieldErr.rPhone} />
-          <Select label="How they know your work" options={REFERENCE_RELATIONSHIPS} placeholder="Select one" value={f.rRelationship} onChange={set('rRelationship')} error={fieldErr.rRelationship} />
         </>)}
 
         {step === 5 && (<>
           <Field label="PIN (4 digits)" type="password" inputMode="numeric" maxLength={4} placeholder="••••" value={f.pin} onChange={set('pin')} error={fieldErr.pin} hint="You'll use your phone number and this PIN to log in." />
           <div className="rounded-lg border border-ink-900/10 bg-gray-50 px-4 py-3 text-sm text-ink-700">
             <p className="flex items-center gap-1.5 font-semibold text-ink-900"><Check size={15} aria-hidden="true" /> What happens next</p>
-            <p className="mt-1">BeyondX reviews your application: we check your ID, call your guarantor and reference, and look at your work. You'll get an SMS once you're approved — then you can start taking jobs.</p>
+            <p className="mt-1">BeyondX reviews your application: we check your ID, call your guarantor and check your skills. You'll get an SMS once you're approved — then you can start taking jobs.</p>
           </div>
         </>)}
 
